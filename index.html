@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="A family Christmas planning workspace.">
+  <title>Christmas Together</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Christmas Together home">
+        <span class="brand-mark">✳</span>
+        <span><strong>Christmas</strong><small>Together</small></span>
+      </a>
+      <div class="family-switcher" id="familySwitcher">
+        <span class="family-avatar">F</span>
+        <span class="family-switcher-copy"><strong id="familyNameSide">Your family</strong><small id="roleSide">Family workspace</small></span>
+        <span class="chevron">⌄</span>
+      </div>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-page="dashboard"><span>⌂</span> Overview</button>
+        <button class="nav-item" data-page="annual"><span>▦</span> This Christmas</button>
+        <button class="nav-item" data-page="people"><span>♙</span> Family members</button>
+        <button class="nav-item" data-page="planning"><span>☷</span> Schedule & activities</button>
+        <button class="nav-item" data-page="food"><span>♧</span> Food contributions</button>
+        <button class="nav-item" data-page="attendance"><span>✓</span> Attendance</button>
+        <button class="nav-item" data-page="kriskringle"><span>◇</span> Kris Kringle</button>
+        <button class="nav-item" data-page="budget"><span>＄</span> Budget</button>
+        <button class="nav-item" data-page="announcements"><span>◉</span> News & announcements</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="nav-item" data-page="admin"><span>⚙</span> Host control centre</button>
+        <div class="sidebar-user">
+          <div class="user-avatar" id="userAvatar">E</div>
+          <div class="sidebar-user-copy"><strong id="userNameSide">Guest</strong><small id="userRoleSide">Member</small></div>
+          <button class="icon-button" id="profileMenu" aria-label="Profile options">···</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu icon-button" id="mobileMenu" aria-label="Open menu">☰</button>
+        <div class="breadcrumb"><span>Family workspace</span><b>/</b><strong id="pageCrumb">Overview</strong></div>
+        <div class="topbar-actions">
+          <span class="year-pill" id="yearPill">Christmas 2026</span>
+          <button class="icon-button notification-button" id="notificationsButton" aria-label="Notifications">♧<i></i></button>
+          <button class="top-profile" id="topProfile"><span class="user-avatar small" id="userAvatarTop">E</span><span id="userNameTop">Guest</span><span class="chevron">⌄</span></button>
+        </div>
+      </header>
+      <div class="content-wrap">
+        <div id="pageContent"></div>
+        <footer class="footer-note">Christmas Together <span>·</span> Family planning, all year round</footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head"><div><p class="eyebrow" id="modalEyebrow">WORKSPACE</p><h2 id="modalTitle">Add something</h2></div><button class="icon-button" id="modalClose" aria-label="Close">×</button></div>
+      <div id="modalBody"></div>
+    </section>
+  </div>
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
