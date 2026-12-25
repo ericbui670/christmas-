@@ -214,7 +214,7 @@ create policy "host manage annual events" on public.annual_events for all using(
 create policy "members read schedule" on public.event_schedule for select using(public.is_event_member(event_id));
 create policy "hosts manage schedule" on public.event_schedule for all using(exists(select 1 from public.annual_events e where e.id=event_id and public.is_family_host(e.family_id))) with check(exists(select 1 from public.annual_events e where e.id=event_id and public.is_family_host(e.family_id)));
 create policy "members read announcements" on public.announcements for select using(public.is_event_member(event_id) and (published_at is not null or exists(select 1 from public.annual_events e where e.id=event_id and public.is_family_host(e.family_id))));
-create policy "members create announcements" on public.announcements for insert with check(public.is_event_member(event_id) and author_id=auth.uid());
+create policy "members create unlisted announcements" on public.announcements for insert with check(public.is_event_member(event_id) and author_id=auth.uid() and published_at is null);
 create policy "hosts moderate announcements" on public.announcements for all using(exists(select 1 from public.annual_events e where e.id=event_id and public.is_family_host(e.family_id))) with check(exists(select 1 from public.annual_events e where e.id=event_id and public.is_family_host(e.family_id)));
 create policy "members read attendance" on public.attendance for select using(public.is_event_member(event_id));
 create policy "member manage own attendance" on public.attendance for all using(user_id=auth.uid() and public.is_event_member(event_id)) with check(user_id=auth.uid() and public.is_event_member(event_id));
