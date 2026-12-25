@@ -225,7 +225,7 @@ create policy "wishlist owner read" on public.wishlists for select using(owner_i
 create policy "wishlist owner manage" on public.wishlists for all using(owner_id=auth.uid()) with check(owner_id=auth.uid() and public.is_event_member(event_id));
 create policy "wishlist items owner access" on public.wishlist_items for all using(exists(select 1 from public.wishlists w where w.id=wishlist_id and w.owner_id=auth.uid())) with check(exists(select 1 from public.wishlists w where w.id=wishlist_id and w.owner_id=auth.uid()));
 create policy "hosts read audit log" on public.audit_log for select using(family_id is not null and public.is_family_host(family_id));
-create policy "authenticated insert audit log" on public.audit_log for insert with check(actor_id=auth.uid() and (family_id is null or public.is_family_member(family_id)));
+-- Audit rows are written only by trusted SECURITY DEFINER backend functions; members cannot forge them.
 
 grant execute on function public.create_family(text) to authenticated;
 grant execute on function public.create_family_invite(uuid,text,timestamptz,integer) to authenticated;
