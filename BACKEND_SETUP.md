@@ -1,30 +1,42 @@
-# Christmas Together — backend setup
+# Christmas Together: backend setup
 
-The backend is built for Supabase. GitHub Pages can host the static frontend, but it cannot host a private database or safely store secret keys.
+GitHub Pages hosts the site. Supabase holds accounts and family data.
 
 ## 1. Create the Supabase project
-1. Create a project at https://supabase.com/dashboard.
-2. Choose a strong database password and keep it private.
-3. In Project Settings → API, copy the Project URL and the publishable (or anon) key.
-4. Put those two public values into `supabase-config.js`.
-   - Never put a `service_role` key in this repository or browser code.
+1. Create a project at https://supabase.com/dashboard (the Sydney region is closest to Melbourne).
+2. Keep the database password private.
+3. Copy the Project URL and the **publishable** (or anon) key from the project's API settings into `supabase-config.js`.
+   These two values are public by design. **Never** put a `service_role` or secret key in this repository.
 
 ## 2. Create the database
-1. Open SQL Editor in the Supabase dashboard.
-2. Run the complete migration in `supabase/migrations/001_initial_schema.sql`.
-3. Check that the tables and RLS policies were created.
+In the Supabase SQL Editor, run these in order:
+1. `supabase/migrations/001_initial_schema.sql` (once only)
+2. `supabase/migrations/002_security_and_access_fixes.sql` (safe to re-run)
 
-## 3. Configure authentication
-In Authentication → URL Configuration, set:
+Do not run 001 without 002: 001 alone has access-rule holes and will not work on a new project.
+Never run anything in `supabase/tests/` on a real project.
+
+## 3. Sign-in settings
+In Authentication, URL Configuration:
 - Site URL: `https://ericbui670.github.io/christmas-/`
 - Redirect URL: `https://ericbui670.github.io/christmas-/**`
 
-Enable Email authentication. Set up Google and Apple providers separately using their provider credentials and callback URLs shown by Supabase. Do not enable a provider until its credentials are configured and tested.
+## 4. Email (needed before relatives can sign up)
+Supabase's built-in email sender only delivers to members of your Supabase team, about 2 emails an hour.
+Before inviting family, either:
+- add your own SMTP provider in the Authentication email settings (recommended), or
+- turn off "Confirm email" for the Email provider. Relatives still need an invite code and your approval,
+  but password-reset emails will not reach them until SMTP is set up.
 
-## 4. Important current scope
-This migration establishes the secure account, family, membership, invitation, annual event, schedule, announcement, RSVP, contribution, wishlist and audit foundations. It does **not** yet implement the annual organiser draw, private Kris Kringle assignment engine, payment/budget ledger, push/SMS delivery, media upload policies, or Platform Owner cross-family authority. Those require additional server-side functions and explicit policy tests before they should be enabled.
+## 5. Optional: Google or Apple sign-in
+Set the provider up in Supabase, then add `OAUTH_PROVIDERS: ["google"]` to `supabase-config.js`.
+Buttons only appear for providers listed there. Apple needs a paid Apple Developer account.
 
-Invited members enter as `pending`; the Funding Host must approve them by changing their membership status to `active`. Only the database function can create a family and its first Funding Host. A normal member cannot promote themselves.
+## 6. Test before inviting family
+1. Sign up, create your family, and copy an invite code from Members.
+2. In a private window, sign up with a second email and join with the code.
+3. Approve that account, then check it cannot see Host controls.
 
-## 5. Test before inviting family
-Create a test account, verify email, sign in, create a test family, then use a second test account to verify that it cannot read the first family's data without an invitation. Review RLS policies before adding real family information.
+## Free plan note
+Free projects pause after 7 days of low activity. Resume from the Supabase dashboard (possible for up to
+a year), so check the site in early December each year.
