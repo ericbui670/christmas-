@@ -1,5 +1,5 @@
 // Public browser configuration only. Never put a Supabase service_role key here.
 window.CT_CONFIG = {
-  SUPABASE_URL: "YOUR_SUPABASE_PROJECT_URL",
-  SUPABASE_ANON_KEY: "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY"
+  SUPABASE_URL: "https://rsqogmwlkeqxtaqdcvpi.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_u99TCz11ej5UhTGb5-Or5A_PJK-Kxgc"
 };
