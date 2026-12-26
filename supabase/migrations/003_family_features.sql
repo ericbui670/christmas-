@@ -179,7 +179,7 @@ begin
   if not found then raise exception 'Pick an active family member other than the Host'; end if;
   insert into public.audit_log(family_id,actor_id,action,target_type,target_id,details)
     values(fid,auth.uid(),case when days=0 then 'admin.revoked' else 'admin.granted' end,'user',member_id::text,jsonb_build_object('days',days));
-  if days > 0 then perform public.push_notice(fid, 'You are a temporary administrator for ' || days || ' days', 'members', member_id); end if;
+  if days > 0 then perform public.push_notice(fid, 'You are a temporary administrator for ' || days || case when days=1 then ' day' else ' days' end, 'members', member_id); end if;
 end $$;
 
 create or replace function public.approve_member(fid uuid, member_id uuid)
@@ -320,8 +320,9 @@ begin
   insert into public.audit_log(family_id,actor_id,action,target_type,target_id,details)
     values(fid,auth.uid(),'roles.overridden','event',eid::text,jsonb_build_object('year',yr,'organiser',organiser,'assistant',assistant,
       'previous_organiser',last_org,'previous_assistant',last_asst,'reason',trim(reason)));
-  perform public.push_notice(fid, 'You are organising Christmas ' || yr, 'roles', organiser);
-  perform public.push_notice(fid, 'You are the assistant organiser for Christmas ' || yr, 'roles', assistant);
+  -- Only tell people whose job actually changed.
+  if organiser is distinct from last_org then perform public.push_notice(fid, 'You are organising Christmas ' || yr, 'roles', organiser); end if;
+  if assistant is distinct from last_asst then perform public.push_notice(fid, 'You are the assistant organiser for Christmas ' || yr, 'roles', assistant); end if;
 end $$;
 
 create or replace function public.role_history(fid uuid)
@@ -342,7 +343,11 @@ begin
   select * into item from public.contributions c where c.id=cid for update;
   if not found or not public.is_event_member(item.event_id) then raise exception 'Item not found'; end if;
   if claim then
-    if item.brought_by is not null and item.brought_by <> auth.uid() then raise exception 'Someone is already bringing that'; end if;
+    -- Something claimed by a person who has since left is open again.
+    if item.brought_by is not null and item.brought_by <> auth.uid() and exists(
+        select 1 from public.annual_events e join public.family_members m on m.family_id=e.family_id
+        where e.id=item.event_id and m.user_id=item.brought_by and m.status='active')
+      then raise exception 'Someone is already bringing that'; end if;
     update public.contributions c set brought_by=auth.uid() where c.id=cid;
   else
     if item.brought_by is distinct from auth.uid() then raise exception 'You are not bringing that'; end if;

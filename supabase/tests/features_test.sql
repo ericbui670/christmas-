@@ -121,6 +121,11 @@ select t_as(3);
 select t_ok('a claimed item cannot be taken', t_blocked(format('select public.claim_contribution(%L,true)', :'item')));
 select t_ok('cannot unclaim for someone else', t_blocked(format('select public.claim_contribution(%L,false)', :'item')));
 
+reset role; update public.family_members set status='left' where user_id=uid_of(4); set role authenticated;
+select t_as(3); select public.claim_contribution(:'item', true) \g /dev/null
+select t_ok('an item left by a former member can be claimed', (select brought_by=uid_of(3) from public.contributions where id=:'item'));
+reset role; update public.family_members set status='active' where user_id=uid_of(4); set role authenticated;
+
 -- ----- Kris Kringle -----
 select t_as(2);
 select t_ok('member cannot start the exchange', t_blocked(format('select public.save_gift_exchange(%L,%s,50)', :'fid', :yr)));
